@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 
+// Componente de tarjeta de característica individual
 export const FeatureCard = ({
   title,
   desc,
@@ -10,7 +11,7 @@ export const FeatureCard = ({
   index: number;
 }) => (
   <motion.div
-    // Aquí puedes mezclar GSAP (vía clase) o usar Framer directamente
+    // Animación provista por Framer Motion; se usa para mejorar la UI
     className="feature-card p-8 border border-zinc-900 bg-zinc-950/50 hover:border-ritual-accent/50 transition-all duration-500 group"
   >
     <h3 className="font-display text-2xl font-bold mb-4 text-zinc-200 group-hover:text-ritual-accent transition-colors">

@@ -16,31 +16,31 @@ export const habitsLoader = async () => {
   return ritualService.getRituals(user.id);
 };
 
-// Carga diferenciada (lazy loading) de la biblioteca de rituales para optimizar rendimiento
+// Lazy loading de la biblioteca de rituales para eficiencia
 const RitualLibrary = lazy(() => import("@/components/rituals/RitualLibrary"));
 
 const HabitsPage = () => {
-  // Datos cargados por el loader
+  // Se obtienen rituales cargados por el loader del router
   const loadedRituals = useLoaderData() as Ritual[];
 
-  // Obtiene el estado global de los stores
+  // Acceso a usuario y estado global vía stores
   const user = useAuthStore((state) => state.user);
   const setUser = useAuthStore((state) => state.setUser);
   const { rituals, setRituals, logs, setLogs } = useRitualStore();
 
   if (!user) return null;
 
-  // Si hay datos cargados y el store está vacío, sincronizar
+  // Sincronizar datos cargados con el store si es necesario
   React.useEffect(() => {
     if (loadedRituals?.length > 0 && rituals.length === 0) {
       setRituals(loadedRituals);
     }
   }, [loadedRituals, rituals.length, setRituals]);
 
-  // Create a local non-nullable reference for TS narrowing
+  // Referencia no nula para type narrowing de usuario
   const currentUser = user;
 
-  // Controladores y estados locales del componente
+  // Estados locales para control de UI y formularios
   const [isGenerating, setIsGenerating] = useState(false);
   const [goalInput, setGoalInput] = useState("");
   const [showCreator, setShowCreator] = useState(false);
@@ -48,6 +48,7 @@ const HabitsPage = () => {
     "manual",
   );
   const [showLibrary, setShowLibrary] = useState(false);
+
   const [manualForm, setManualForm] = useState({
     title: "",
     description: "",
@@ -56,89 +57,82 @@ const HabitsPage = () => {
     essenceReward: 10,
   });
 
-  // Cadena con la fecha de hoy en formato AAAA-MM-DD
+  // Fecha de hoy en formato YYYY-MM-DD
   const todayStr = new Date().toISOString().split("T")[0] || "";
 
-  /**
-   * Marca o desmarca la finalización de un ritual para el día actual.
-   * Gestiona tanto la lógica de completar, como deshacer la acción, actualizando los estados necesarios.
-   */
+  // Marca o desmarca ritual como realizado hoy; actualiza estados, usuario y rachas
   const toggleCompletion = (ritual: Ritual) => {
     const isCompleted = logs.some(
       (l) => l.ritualId === ritual.id && l.date === todayStr,
     );
 
     if (isCompleted) {
-      // Lógica para deshacer la finalización
-      const newLogs = logs.filter(
+      // Deshace la acción de completar
+      const nuevosLogs = logs.filter(
         (l) => !(l.ritualId === ritual.id && l.date === todayStr),
       );
-      setLogs(newLogs);
+      setLogs(nuevosLogs);
 
-      const yesterday = new Date();
-      yesterday.setDate(yesterday.getDate() - 1);
-      const yesterdayStr = yesterday.toISOString().split("T")[0];
-      const hadStreakYesterday = newLogs.some(
-        (l) => l.ritualId === ritual.id && l.date === yesterdayStr,
+      const ayer = new Date();
+      ayer.setDate(ayer.getDate() - 1);
+      const ayerStr = ayer.toISOString().split("T")[0];
+      const huboRachaAyer = nuevosLogs.some(
+        (l) => l.ritualId === ritual.id && l.date === ayerStr,
       );
-      const recoveredStreak = hadStreakYesterday
+      const rachaRecuperada = huboRachaAyer
         ? Math.max(0, ritual.streak - 1)
         : 0;
 
-      const wasBonusApplied = ritual.streak > 1;
-      const bonusToRemove = wasBonusApplied ? 10 : 0;
+      const huboBonus = ritual.streak > 1;
+      const bonusDescontar = huboBonus ? 10 : 0;
 
       setUser({
         ...currentUser,
         essence: Math.max(
           0,
-          currentUser.essence - ritual.essenceReward - bonusToRemove,
+          currentUser.essence - ritual.essenceReward - bonusDescontar,
         ),
       });
       setRituals(
         rituals.map((r) =>
-          r.id === ritual.id ? { ...r, streak: recoveredStreak } : r,
+          r.id === ritual.id ? { ...r, streak: rachaRecuperada } : r,
         ),
       );
     } else {
-      // Lógica para marcar como completado y otorgar recompensa/esencia
-      const yesterday = new Date();
-      yesterday.setDate(yesterday.getDate() - 1);
-      const yesterdayStr = yesterday.toISOString().split("T")[0];
-      const hasYesterday = logs.some(
-        (l) => l.ritualId === ritual.id && l.date === yesterdayStr,
+      // Marca como realizado: suma recompensa y racha si aplica
+      const ayer = new Date();
+      ayer.setDate(ayer.getDate() - 1);
+      const ayerStr = ayer.toISOString().split("T")[0];
+      const tuvoAyer = logs.some(
+        (l) => l.ritualId === ritual.id && l.date === ayerStr,
       );
 
-      const newStreak = hasYesterday ? ritual.streak + 1 : 1;
-      const streakBonus = hasYesterday ? 10 : 0;
+      const nuevaRacha = tuvoAyer ? ritual.streak + 1 : 1;
+      const bonusRacha = tuvoAyer ? 10 : 0;
 
-      const newLog: RitualLog = {
+      const nuevoLog: RitualLog = {
         id: Date.now().toString(),
         ritualId: ritual.id,
         user_id: currentUser.id,
         date: todayStr,
         timestamp: Date.now(),
-        essence_gained: ritual.essenceReward + streakBonus,
+        essence_gained: ritual.essenceReward + bonusRacha,
       };
-      setLogs([...logs, newLog]);
+      setLogs([...logs, nuevoLog]);
 
       setUser({
         ...currentUser,
-        essence: currentUser.essence + ritual.essenceReward + streakBonus,
+        essence: currentUser.essence + ritual.essenceReward + bonusRacha,
       });
       setRituals(
         rituals.map((r) =>
-          r.id === ritual.id ? { ...r, streak: newStreak } : r,
+          r.id === ritual.id ? { ...r, streak: nuevaRacha } : r,
         ),
       );
     }
   };
 
-  /**
-   * Crea un nuevo ritual basado en modo IA o manual.
-   * - En modo IA invoca la función generadora de sugerencias.
-   * - En modo manual toma los valores del formulario.
-   */
+  // Crea ritual usando IA o manual, según el modo activo
   const handleCreateRitual = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -166,7 +160,7 @@ const HabitsPage = () => {
       }
       setIsGenerating(false);
     } else {
-      // Modo manual
+      // Creación manual
       if (!manualForm.title) return;
       const newRitual: Ritual = {
         id: Date.now().toString(),
@@ -175,7 +169,7 @@ const HabitsPage = () => {
         description: manualForm.description,
         difficulty: manualForm.difficulty,
         frequency: manualForm.frequency,
-        essenceReward: Number(manualForm.essenceReward), //Cambiar esto por esencia determinada dependiendo de la dificultad y frecuencia
+        essenceReward: Number(manualForm.essenceReward), // Recompensa en esencia configurable
         streak: 0,
         created_at: new Date().toISOString(),
       };
@@ -191,7 +185,7 @@ const HabitsPage = () => {
     }
   };
 
-  // Elimina un ritual por su ID
+  // Elimina un ritual usando su identificador
   const deleteRitual = (id: string) => {
     setRituals(rituals.filter((r) => r.id !== id));
   };
@@ -223,7 +217,7 @@ const HabitsPage = () => {
         </div>
       </div>
 
-      {/* Mostrar biblioteca de rituales si está activa */}
+      {/* Renderiza la biblioteca de rituales si corresponde */}
       {showLibrary && (
         <div className="mb-8">
           <Suspense fallback={<Loading />}>
@@ -232,7 +226,7 @@ const HabitsPage = () => {
         </div>
       )}
 
-      {/* Formulario para crear ritual nuevo (manual o IA) */}
+      {/* Renderiza formulario de creación de ritual */}
       {showCreator && (
         <div className="bg-zinc-900 p-6 rounded-xl border border-zinc-800 shadow-xl animate-fade-in-down">
           <div className="flex gap-4 mb-6 border-b border-zinc-800 pb-4">
@@ -385,7 +379,7 @@ const HabitsPage = () => {
         </div>
       )}
 
-      {/* Renderiza los rituales creados por el usuario, o muestra mensaje si no existen */}
+      {/* Renderiza los rituales del usuario o mensaje si no existen */}
       <div className="space-y-3">
         {rituals.length === 0 ? (
           <div className="text-center py-20 text-zinc-600 italic">
@@ -393,7 +387,7 @@ const HabitsPage = () => {
           </div>
         ) : (
           rituals.map((ritual) => {
-            // Verifica si el ritual está completado hoy
+            // Verifica si un ritual específico ya fue realizado hoy
             const isDone = logs.some(
               (l) => l.ritualId === ritual.id && l.date === todayStr,
             );

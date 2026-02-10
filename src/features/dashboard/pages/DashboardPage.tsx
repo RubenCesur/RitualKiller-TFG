@@ -1,28 +1,28 @@
 import React, { lazy, Suspense } from "react";
 import { Heatmap } from "@/components/Heatmap";
-import { Zap, Flame, Clock, Check, AlertCircle, Trophy } from "lucide-react";
+import { Zap, Flame, Clock, Check, AlertCircle } from "lucide-react";
 import Loading from "@/components/animations/Loading";
 import { ritualService } from "@/services/api/ritualService";
 import { useLoaderData } from "react-router-dom";
 import { Ritual, RitualLog } from "@/types";
 
-// Carga diferida (lazy loading) de componentes grandes para mejorar el rendimiento de la página
-const AchievementsList = lazy(
-  () => import("@/components/achievements/AchievementsList"),
+// Importación lazy de componentes grandes para mejorar el rendimiento
+const AchievementsList = lazy(() =>
+  import("@/components/achievements/AchievementsList")
 );
-const AdvancedAnalytics = lazy(
-  () => import("@/components/analytics/AdvancedAnalytics"),
+const AdvancedAnalytics = lazy(() =>
+  import("@/components/analytics/AdvancedAnalytics")
 );
-const RitualCalendar = lazy(
-  () => import("@/components/calendar/RitualCalendar"),
+const RitualCalendar = lazy(() =>
+  import("@/components/calendar/RitualCalendar")
 );
-const ProductivityMetrics = lazy(
-  () => import("@/components/productivity/ProductivityMetrics"),
+const ProductivityMetrics = lazy(() =>
+  import("@/components/productivity/ProductivityMetrics")
 );
 
 import { useAuthStore } from "@/features/auth/stores/useAuthStore";
 
-// Loader para Dashboard
+// Loader para Dashboard. Obtiene rituales y logs del usuario autenticado.
 export const dashboardLoader = async () => {
   const user = useAuthStore.getState().user;
   if (!user) return { rituals: [], logs: [] };
@@ -35,35 +35,34 @@ export const dashboardLoader = async () => {
 };
 
 const Dashboard = () => {
+  // Carga datos iniciales del loader, tipados
   const { rituals: loadedRituals, logs: loadedLogs } = useLoaderData() as {
     rituals: Ritual[];
     logs: RitualLog[];
   };
   const user = useAuthStore((state) => state.user);
 
-  // Use loaded data if available, fallback to empty (Zustand will sync if needed)
   const rituals = loadedRituals || [];
   const logs = loadedLogs || [];
 
-  if (!user) return null; // Si no hay usuario autenticado, no se muestra el dashboard
+  // Solo renderiza si el usuario está autenticado
+  if (!user) return null;
 
-  // Calcula la fecha actual en formato YYYY-MM-DD
+  // Fecha actual en formato YYYY-MM-DD
   const todayStr = new Date().toISOString().split("T")[0] || "";
-  // Filtra los logs para los rituales completados hoy
   const todaysLogs = logs.filter((l) => l.date === todayStr);
-  // Guarda los IDs de rituales ya completados hoy en un Set para rápida comprobación
+  // IDs de rituales completados hoy
   const completedIds = new Set(todaysLogs.map((l) => l.ritualId));
 
   const activeRituals = rituals.length;
   const completedCount = completedIds.size;
-  // Porcentaje de alineación diaria (rituales completados respecto al total activos)
+  // Porcentaje completado en el día
   const completionRate =
     activeRituals > 0 ? Math.round((completedCount / activeRituals) * 100) : 0;
 
-  // Rituals pendientes para hoy
   const pendingRituals = rituals.filter((r) => !completedIds.has(r.id));
 
-  // Mejor racha conseguida por el usuario (streak máximo)
+  // Máxima racha histórica del usuario
   const bestStreak = rituals.reduce((max, r) => Math.max(max, r.streak), 0);
 
   return (
@@ -88,7 +87,6 @@ const Dashboard = () => {
         </div>
       </header>
 
-      {/* Sección de estadísticas principales */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-zinc-900/40 p-5 rounded-xl border border-zinc-800/50">
           <div className="text-zinc-500 text-xs uppercase mb-1">
@@ -122,7 +120,7 @@ const Dashboard = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Sección: Heatmap de consistencia diaria */}
+        {/* Heatmap de consistencia diaria */}
         <div className="lg:col-span-2 bg-zinc-950/50 border border-zinc-900 p-6 rounded-2xl h-fit">
           <div className="flex justify-between items-center mb-6">
             <h3 className="text-sm font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-2">
@@ -133,14 +131,14 @@ const Dashboard = () => {
           <Heatmap logs={logs} />
         </div>
 
-        {/* Sección: Calendario de rituales */}
+        {/* Calendario de rituales */}
         <div className="bg-zinc-950/50 border border-zinc-900 p-6 rounded-2xl h-fit">
           <Suspense fallback={<Loading />}>
             <RitualCalendar />
           </Suspense>
         </div>
 
-        {/* Sección: Rituals pendientes de completar hoy */}
+        {/* Rituals pendientes de completar hoy o mensajes */}
         <div className="bg-zinc-950/50 border border-zinc-900 p-6 rounded-2xl h-full flex flex-col">
           <h3 className="text-sm font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-2 mb-6">
             <Clock size={16} className="text-ritual-accent" />
@@ -148,7 +146,6 @@ const Dashboard = () => {
           </h3>
 
           <div className="space-y-3 flex-1">
-            {/* Mensaje de todos los rituales completados */}
             {pendingRituals.length === 0 && activeRituals > 0 && (
               <div className="h-32 flex flex-col items-center justify-center text-center text-zinc-500 border border-dashed border-zinc-800 rounded-lg p-4">
                 <Check size={24} className="text-ritual-accent mb-2" />
@@ -159,7 +156,6 @@ const Dashboard = () => {
                 </span>
               </div>
             )}
-            {/* Mensaje si no hay rituales activos */}
             {activeRituals === 0 && (
               <div className="h-32 flex flex-col items-center justify-center text-center text-zinc-500 border border-dashed border-zinc-800 rounded-lg p-4">
                 <AlertCircle size={24} className="mb-2" />
@@ -170,8 +166,7 @@ const Dashboard = () => {
                 </span>
               </div>
             )}
-
-            {/* Listado de rituales pendientes para hoy */}
+            {/* Listado pendiente solo si existen rituales pendientes */}
             {pendingRituals.map((r) => (
               <div
                 key={r.id}
@@ -190,15 +185,15 @@ const Dashboard = () => {
                     r.difficulty === "master"
                       ? "border-red-900/30 text-red-500/70"
                       : r.difficulty === "adept"
-                        ? "border-yellow-900/30 text-yellow-500/70"
-                        : "border-green-900/30 text-green-500/70"
+                      ? "border-yellow-900/30 text-yellow-500/70"
+                      : "border-green-900/30 text-green-500/70"
                   }`}
                 >
                   {r.difficulty === "novice"
                     ? "Novato"
                     : r.difficulty === "adept"
-                      ? "Intermedio"
-                      : "Maestro"}
+                    ? "Intermedio"
+                    : "Maestro"}
                 </span>
               </div>
             ))}
@@ -206,21 +201,18 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Sección: Métricas de productividad */}
       <div className="mt-8">
         <Suspense fallback={<Loading />}>
           <ProductivityMetrics />
         </Suspense>
       </div>
 
-      {/* Sección: Analíticas avanzadas */}
       <div className="mt-8">
         <Suspense fallback={<Loading />}>
           <AdvancedAnalytics />
         </Suspense>
       </div>
 
-      {/* Sección: Logros */}
       <div className="mt-8">
         <Suspense fallback={<Loading />}>
           <AchievementsList />

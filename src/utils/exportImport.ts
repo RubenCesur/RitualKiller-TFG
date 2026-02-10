@@ -1,5 +1,6 @@
 import { User, Ritual, RitualLog } from '../types';
 
+// Interfaz para representar la estructura de los datos de exportación
 export interface ExportData {
   version: string;
   exportDate: string;
@@ -8,6 +9,7 @@ export interface ExportData {
   logs: RitualLog[];
 }
 
+// Genera un string JSON con los datos de exportación
 export const exportData = (user: User, rituals: Ritual[], logs: RitualLog[]): string => {
   const data: ExportData = {
     version: '1.0.0',
@@ -21,21 +23,25 @@ export const exportData = (user: User, rituals: Ritual[], logs: RitualLog[]): st
 };
 
 export const exportToCSV = (rituals: Ritual[], logs: RitualLog[]): string => {
-  // CSV Header
   const headers = ['Fecha', 'Ritual', 'Dificultad', 'Esencia Ganada'];
-  
-  // CSV Rows
+
   const rows = logs.map(log => {
+    // Se busca el ritual asociado al log por ID, si no existe se marca como desconocido
     const ritual = rituals.find(r => r.id === log.ritualId);
     return [
       log.date,
       ritual?.title || 'Desconocido',
-      ritual?.difficulty ? (ritual.difficulty === 'novice' ? 'Novato' : ritual.difficulty === 'adept' ? 'Intermedio' : 'Maestro') : 'N/A',
+      ritual?.difficulty
+        ? ritual.difficulty === 'novice'
+          ? 'Novato'
+          : ritual.difficulty === 'adept'
+            ? 'Intermedio'
+            : 'Maestro'
+        : 'N/A',
       log.essence_gained?.toString() || '0',
     ];
   });
 
-  // Combine headers and rows
   const csvContent = [
     headers.join(','),
     ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
@@ -44,6 +50,7 @@ export const exportToCSV = (rituals: Ritual[], logs: RitualLog[]): string => {
   return csvContent;
 };
 
+// Descarga un archivo en el navegador con el contenido y tipo especificados
 export const downloadFile = (content: string, filename: string, mimeType: string) => {
   const blob = new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
@@ -56,22 +63,25 @@ export const downloadFile = (content: string, filename: string, mimeType: string
   URL.revokeObjectURL(url);
 };
 
+// Importa datos en formato JSON, retorna null si hay errores
 export const importData = (jsonString: string): ExportData | null => {
   try {
     const data = JSON.parse(jsonString) as ExportData;
     
-    // Validate structure
+    // Se valida la estructura mínima necesaria
     if (!data.user || !data.rituals || !data.logs) {
       throw new Error('Formato de datos inválido');
     }
 
     return data;
   } catch (error) {
+    // Es importante loguear el error para diagnóstico
     console.error('Error importing data:', error);
     return null;
   }
 };
 
+// Valida que el objeto importado tenga la estructura esperada
 export const validateImportData = (data: ExportData): { valid: boolean; errors: string[] } => {
   const errors: string[] = [];
 

@@ -1,9 +1,6 @@
 import { Difficulty, Rarity } from '../types';
 
-/**
- * Utilidades de traducción para textos comunes de la UI
- */
-
+// Devuelve la traducción de la dificultad o el valor original si no existe traducción
 export const translateDifficulty = (difficulty: Difficulty): string => {
   const translations: Record<Difficulty, string> = {
     novice: 'Novato',
@@ -13,6 +10,7 @@ export const translateDifficulty = (difficulty: Difficulty): string => {
   return translations[difficulty] || difficulty;
 };
 
+// Devuelve la traducción de la rareza o el valor original si no existe traducción
 export const translateRarity = (rarity: Rarity): string => {
   const translations: Record<Rarity, string> = {
     common: 'Común',
@@ -22,6 +20,7 @@ export const translateRarity = (rarity: Rarity): string => {
   return translations[rarity] || rarity;
 };
 
+// Traduce frecuencia básica. Extensible si se agregan nuevos valores.
 export const translateFrequency = (frequency: 'daily' | 'weekly'): string => {
   const translations = {
     daily: 'Diario',
@@ -30,6 +29,7 @@ export const translateFrequency = (frequency: 'daily' | 'weekly'): string => {
   return translations[frequency] || frequency;
 };
 
+// Traduce rangos considerando tanto las claves en español como en inglés
 export const translateRank = (rank: string): string => {
   const translations: Record<string, string> = {
     'Iniciado': 'Iniciado',

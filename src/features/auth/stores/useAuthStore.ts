@@ -2,9 +2,10 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { User } from '../../../types';
 
+// Estado global de autenticación del usuario
 interface AuthState {
-  user: User | null;
-  loading: boolean;
+  user: User | null; // Usuario autenticado, null si no hay sesión
+  loading: boolean; // Indica si se está realizando una operación de autenticación
   setUser: (user: User | null) => void;
   setLoading: (loading: boolean) => void;
 }
@@ -19,7 +20,7 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: 'rk_auth_storage',
-      // We only want to persist the user, not the loading state
+      // Solo persistimos el usuario, nunca el estado de loading
       partialize: (state) => ({ user: state.user }),
     }
   )

@@ -8,14 +8,18 @@ import { useAppContext } from "@/contexts/AppContext";
 const ShopPage = () => {
   const { user, setUser } = useAppContext();
 
+  // Asegura que solo los usuarios autenticados accedan a la página
   if (!user) return null;
 
   const [selectedItem, setSelectedItem] = useState<ShopItem | null>(null);
 
-  // Controla la compra de un ítem, incluye animación y actualización de usuario
+  /**
+   * Gestiona la compra de un ítem:
+   * - Aplica animación visual según éxito o error
+   * - Actualiza el estado del usuario al comprar
+   */
   const buyItem = (item: ShopItem) => {
     if (user.essence >= item.cost) {
-      // Animación de compra exitosa sobre la tarjeta del ítem
       gsap.to(`#shop-item-${item.id}`, {
         scale: 0.95,
         duration: 0.1,
@@ -34,7 +38,7 @@ const ShopPage = () => {
                   duration: 0.5,
                 });
               },
-            },
+            }
           );
 
           setUser({
@@ -42,11 +46,12 @@ const ShopPage = () => {
             essence: user.essence - item.cost,
             inventory: [...user.inventory, item.id],
           });
-          setSelectedItem(null); // Cierra el modal
+
+          setSelectedItem(null);
         },
       });
     } else {
-      // Animación de error (temblor) si no hay suficiente esencia
+      // Si no hay esencia suficiente, animación de error (temblor rojo)
       const target = selectedItem ? "#modal-content" : `#shop-item-${item.id}`;
       gsap.to(target, {
         x: 10,
@@ -56,7 +61,7 @@ const ShopPage = () => {
         borderColor: "#ef4444",
         onComplete: () => {
           gsap.to(target, {
-            borderColor: selectedItem ? "#27272a" : "#27272a",
+            borderColor: "#27272a",
             duration: 0.5,
           });
         },
@@ -68,13 +73,11 @@ const ShopPage = () => {
     <div>
       <div className="flex justify-between items-center mb-8">
         <h2 className="text-3xl font-display font-bold">Mercado Negro</h2>
-        {/* Esencia disponible del usuario */}
         <div className="bg-zinc-900 px-4 py-2 rounded-lg border border-zinc-800 text-ritual-accent font-mono font-bold">
           {user.essence} Esencia
         </div>
       </div>
 
-      {/* Renderiza la grilla de ítems disponibles en el shop */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {MOCK_SHOP_ITEMS.map((item) => {
           const owned = user.inventory.includes(item.id);
@@ -124,7 +127,6 @@ const ShopPage = () => {
         })}
       </div>
 
-      {/* Modal de detalles y compra de ítem */}
       {selectedItem && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center px-4">
           <div

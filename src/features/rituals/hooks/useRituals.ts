@@ -8,31 +8,35 @@ export const useRituals = (userId: string | undefined) => {
   const queryClient = useQueryClient();
   const { setRituals, setLogs } = useRitualStore();
 
+  // Consulta para obtener los rituales del usuario
   const ritualsQuery = useQuery({
     queryKey: ['rituals', userId],
     queryFn: () => ritualService.getRituals(userId!),
     enabled: !!userId,
   });
 
+  // Consulta para obtener los logs de rituales del usuario
   const logsQuery = useQuery({
     queryKey: ['logs', userId],
     queryFn: () => ritualService.getLogs(userId!),
     enabled: !!userId,
   });
 
-  // Sync with store if needed (though we should avoid duplicate state)
+  // Sincroniza los rituales con el store global
   useEffect(() => {
     if (ritualsQuery.data) {
       setRituals(ritualsQuery.data);
     }
   }, [ritualsQuery.data, setRituals]);
 
+  // Sincroniza los logs con el store global
   useEffect(() => {
     if (logsQuery.data) {
       setLogs(logsQuery.data);
     }
   }, [logsQuery.data, setLogs]);
 
+  // Mutación para crear un ritual; al realizarse, refresca la lista de rituales
   const createRitualMutation = useMutation({
     mutationFn: ritualService.createRitual,
     onSuccess: () => {
@@ -40,6 +44,7 @@ export const useRituals = (userId: string | undefined) => {
     },
   });
 
+  // Mutación para eliminar un ritual; al realizarse, refresca la lista de rituales
   const deleteRitualMutation = useMutation({
     mutationFn: ritualService.deleteRitual,
     onSuccess: () => {
@@ -47,6 +52,7 @@ export const useRituals = (userId: string | undefined) => {
     },
   });
 
+  // Mutación para registrar un ritual realizado; al realizarse, refresca los logs
   const logRitualMutation = useMutation({
     mutationFn: ritualService.logRitual,
     onSuccess: () => {

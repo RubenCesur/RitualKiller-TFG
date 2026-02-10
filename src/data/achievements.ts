@@ -1,7 +1,7 @@
-import { Achievement, Rarity } from '../types';
+import { Achievement } from '../types';
 
+// Definición de logros del sistema
 export const ACHIEVEMENTS: Omit<Achievement, 'progress' | 'unlockedAt'>[] = [
-  // Streak Achievements
   {
     id: 'ach-streak-7',
     name: 'Primera Semana',
@@ -29,8 +29,6 @@ export const ACHIEVEMENTS: Omit<Achievement, 'progress' | 'unlockedAt'>[] = [
     target: 100,
     category: 'streak',
   },
-  
-  // Essence Achievements
   {
     id: 'ach-essence-1000',
     name: 'Acumulador',
@@ -58,8 +56,6 @@ export const ACHIEVEMENTS: Omit<Achievement, 'progress' | 'unlockedAt'>[] = [
     target: 50000,
     category: 'essence',
   },
-  
-  // Rituals Achievements
   {
     id: 'ach-rituals-10',
     name: 'Iniciado',
@@ -87,8 +83,6 @@ export const ACHIEVEMENTS: Omit<Achievement, 'progress' | 'unlockedAt'>[] = [
     target: 100,
     category: 'rituals',
   },
-  
-  // Social Achievements
   {
     id: 'ach-social-first',
     name: 'Primera Voz',
@@ -107,8 +101,6 @@ export const ACHIEVEMENTS: Omit<Achievement, 'progress' | 'unlockedAt'>[] = [
     target: 10,
     category: 'social',
   },
-  
-  // Special Achievements
   {
     id: 'ach-perfect-week',
     name: 'Semana Perfecta',
@@ -129,6 +121,7 @@ export const ACHIEVEMENTS: Omit<Achievement, 'progress' | 'unlockedAt'>[] = [
   },
 ];
 
+// Calcula el progreso para un logro dado y datos del usuario
 export const calculateAchievementProgress = (
   achievement: Omit<Achievement, 'progress' | 'unlockedAt'>,
   userData: {
@@ -140,37 +133,41 @@ export const calculateAchievementProgress = (
 ): number => {
   switch (achievement.category) {
     case 'streak':
+      // Busca la máxima racha actual de los rituales del usuario
       const maxStreak = Math.max(...userData.rituals.map(r => r.streak || 0), 0);
       return Math.min(maxStreak, achievement.target);
-      
+
     case 'essence':
       return Math.min(userData.essence, achievement.target);
-      
+
     case 'rituals':
+      // Logro por rituales completados vs creados
       if (achievement.id.includes('complete')) {
         return Math.min(userData.logs.length, achievement.target);
       }
       return Math.min(userData.rituals.length, achievement.target);
-      
+
     case 'social':
       return Math.min((userData.posts?.length || 0), achievement.target);
-      
+
     case 'special':
       if (achievement.id === 'ach-perfect-week') {
-        // Check for perfect week logic
-        return 0; // Simplified for now
+        // La lógica real para detectar 'Semana Perfecta' se debe implementar aquí
+        return 0; // Pendiente de implementación
       }
       if (achievement.id === 'ach-all-difficulties') {
+        // Calcula cuantas dificultades distintas ha completado el usuario
         const difficulties = new Set(userData.rituals.map(r => r.difficulty));
         return Math.min(difficulties.size, achievement.target);
       }
       return 0;
-      
+
     default:
       return 0;
   }
 };
 
+// Retorna sólo los logros que han sido desbloqueados
 export const getUnlockedAchievements = (
   achievements: Achievement[]
 ): Achievement[] => {

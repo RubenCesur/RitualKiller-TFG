@@ -3,6 +3,7 @@ import React from "react";
 import { Zap, Skull, Shield, Crown } from "lucide-react";
 import { ShopItem, SocialPost } from "../types";
 
+// Mock de ítems para la tienda
 export const MOCK_SHOP_ITEMS: ShopItem[] = [
   {
     id: "1",
@@ -38,6 +39,7 @@ export const MOCK_SHOP_ITEMS: ShopItem[] = [
   },
 ];
 
+// Mock de publicaciones para la sección social
 export const MOCK_POSTS: SocialPost[] = [
   {
     id: "1",
@@ -54,7 +56,7 @@ export const MOCK_POSTS: SocialPost[] = [
     content: "El usuario @GhostWalker ha ascendido al Rango: Adepto.",
     timestamp: "hace 4h",
     likes: 128,
-    isSystem: true,
+    isSystem: true, // True indica que es un mensaje sistémico
   },
   {
     id: "3",

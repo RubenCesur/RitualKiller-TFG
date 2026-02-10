@@ -1,9 +1,11 @@
 export const validateEmail = (email: string): boolean => {
+  // Validar formato básico de email
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return emailRegex.test(email);
 };
 
 export const validatePassword = (password: string): { valid: boolean; message?: string } => {
+  // Longitud mínima de contraseña exigida
   if (password.length < 5) {
     return { valid: false, message: "La contraseña debe tener al menos 5 caracteres" };
   }
@@ -15,12 +17,15 @@ export const validateRitual = (ritual: {
   description: string;
   difficulty: string;
 }): { valid: boolean; message?: string } => {
+  // El título es obligatorio y no debe estar vacío
   if (!ritual.title || ritual.title.trim().length === 0) {
     return { valid: false, message: "El título del ritual es requerido" };
   }
+  // Limitar longitud máxima del título
   if (ritual.title.length > 100) {
     return { valid: false, message: "El título no puede exceder 100 caracteres" };
   }
+  // La dificultad debe pertenecer a una de las opciones permitidas
   if (!["novice", "adept", "master"].includes(ritual.difficulty)) {
     return { valid: false, message: "Dificultad inválida" };
   }
@@ -28,9 +33,11 @@ export const validateRitual = (ritual: {
 };
 
 export const validateGoal = (goal: string): { valid: boolean; message?: string } => {
+  // El objetivo es obligatorio
   if (!goal || goal.trim().length === 0) {
     return { valid: false, message: "El objetivo es requerido" };
   }
+  // Limitar longitud máxima del objetivo
   if (goal.length > 200) {
     return { valid: false, message: "El objetivo no puede exceder 200 caracteres" };
   }

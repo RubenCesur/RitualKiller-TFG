@@ -38,8 +38,8 @@ const ProductivityMetrics: React.FC = () => {
       dayCounts[log.date] = (dayCounts[log.date] || 0) + 1;
     });
     const bestDayEntry = Object.entries(dayCounts).reduce(
-      (a, b) => (dayCounts[a[0]] > dayCounts[b[0]] ? a : b),
-      ["", 0],
+      (a, b) => (dayCounts[a[0]!] && dayCounts[b[0]!] ? (dayCounts[a[0]!]! > dayCounts[b[0]!]! ? a : b) : a),
+      ["", 0] as [string, number],
     );
     const bestDay = bestDayEntry[0]
       ? new Date(bestDayEntry[0]).toLocaleDateString("es-ES")

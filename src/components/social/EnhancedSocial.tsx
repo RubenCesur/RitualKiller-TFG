@@ -102,7 +102,7 @@ const EnhancedSocial: React.FC = () => {
     setCommentInputs((prev) => ({ ...prev, [postId]: "" }));
   };
 
-  const filteredPosts = posts; // Could filter by following
+  const filteredPosts = posts; // Se podría filtrar por seguidores
 
   return (
     <div className="space-y-6">
@@ -144,7 +144,7 @@ const EnhancedSocial: React.FC = () => {
         </div>
       </div>
 
-      {/* Posts Feed */}
+      {/* Feed de publicaciones */}
       <div className="space-y-4">
         {filteredPosts.map((post) => (
           <div
@@ -207,7 +207,7 @@ const EnhancedSocial: React.FC = () => {
 
             <p className="text-zinc-300 mb-4">{post.content}</p>
 
-            {/* Actions */}
+            {/* Acciones */}
             <div className="flex items-center gap-6 text-zinc-500">
               <button
                 onClick={() => handleLike(post.id)}
@@ -228,7 +228,7 @@ const EnhancedSocial: React.FC = () => {
               </button>
             </div>
 
-            {/* Comments */}
+            {/* Comentarios */}
             {post.comments && post.comments.length > 0 && (
               <div className="mt-4 pt-4 border-t border-zinc-800 space-y-3">
                 {post.comments.map((comment) => (
@@ -254,7 +254,7 @@ const EnhancedSocial: React.FC = () => {
               </div>
             )}
 
-            {/* Comment Input */}
+            {/* Input de comentario */}
             <div className="mt-4 pt-4 border-t border-zinc-800">
               <div className="flex gap-2">
                 <input

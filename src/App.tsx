@@ -5,14 +5,17 @@ import { ErrorBoundary } from "./components/ui/ErrorBoundary";
 import "./styles/main.css";
 import { useAuthStore } from "./features/auth/stores/useAuthStore";
 
-// Lazy loading primary routes
+
+// Carga perezosa de las rutas principales
 const LandingPage = lazy(() => import("./features/auth/pages/LandingPage"));
 const LoginPage = lazy(() => import("./features/auth/pages/LoginPage"));
 
+// Loader que obtiene el usuario actual para rutas públicas
 const authLoader = async () => {
   return useAuthStore.getState().user;
 };
 
+// Loader para proteger rutas, lanza error si el usuario no está autenticado
 const protectedLoader = async () => {
   const user = useAuthStore.getState().user;
   if (!user) {
@@ -26,7 +29,7 @@ const router = createHashRouter([
     path: "/",
     errorElement: (
       <ErrorBoundary>
-        <div>Error loading app</div>
+        <div>Error al cargar la aplicación</div>
       </ErrorBoundary>
     ),
     children: [
@@ -46,6 +49,7 @@ const router = createHashRouter([
         children: [
           {
             path: "dashboard",
+            // Carga perezosa para el dashboard y su loader
             async lazy() {
               const { default: Dashboard, dashboardLoader } =
                 await import("./features/dashboard/pages/DashboardPage");
@@ -54,6 +58,7 @@ const router = createHashRouter([
           },
           {
             path: "habits",
+            // Carga perezosa para la página de hábitos y su loader
             async lazy() {
               const { default: HabitsPage, habitsLoader } =
                 await import("./features/rituals/pages/HabitsPage");
@@ -62,14 +67,52 @@ const router = createHashRouter([
           },
           {
             path: "social",
+            // Carga perezosa para la página social
             async lazy() {
               const { default: SocialPage } =
                 await import("./features/social/pages/SocialPage");
               return { Component: SocialPage };
             },
           },
+         /* {
+            path: "productivity",
+            // Carga perezosa para la página de productividad
+            async lazy() {
+              const { default: ProductivityPage } =
+                await import("./features/productivity/pages/ProductivityPage");
+              return { Component: ProductivityPage };
+            },
+          },
+          {
+            path: "achievements",
+            // Carga perezosa para la página de logros
+            async lazy() {
+              const { default: AchievementsPage } =
+                await import("./features/achievements/pages/AchievementsPage");
+              return { Component: AchievementsPage };
+            },
+          },
+          {
+            path: "analytics",
+            // Carga perezosa para la página de analytics
+            async lazy() {
+              const { default: AnalyticsPage } =
+                await import("./features/analytics/pages/AnalyticsPage");
+              return { Component: AnalyticsPage };
+            },
+          },
+          {
+            path: "settings",
+            // Carga perezosa para la página de settings
+            async lazy() {
+              const { default: SettingsPage } =
+                await import("./features/settings/pages/SettingsPage");
+              return { Component: SettingsPage };
+            },
+          }, */
           {
             path: "shop",
+            // Carga perezosa para la tienda
             async lazy() {
               const { default: ShopPage } =
                 await import("./features/shop/pages/ShopPage");
@@ -92,6 +135,7 @@ const router = createHashRouter([
 
 import { AppProvider } from "./contexts/AppContext";
 
+// Punto de entrada de la aplicación: envuelve todo con el context y el boundary de errores
 function App() {
   return (
     <ErrorBoundary>

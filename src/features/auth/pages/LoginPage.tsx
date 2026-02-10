@@ -14,7 +14,7 @@ const LoginPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // Maneja el login/registro por email y contraseña
+  // Maneja el flujo principal de login o registro por email y contraseña
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -31,9 +31,8 @@ const LoginPage: React.FC = () => {
         return;
       }
 
-      // Crea el objeto usuario a partir de la respuesta de autenticación
       if (result.data?.user) {
-        // Determina si es admin por metadata o por credenciales de prueba
+        // Determina privilegios de admin solo para pruebas (desarrollo)
         const isAdminUser =
           result.data.user.user_metadata?.isAdmin ||
           (email.toLowerCase() === "admin" && password === "admin");
@@ -44,7 +43,7 @@ const LoginPage: React.FC = () => {
             result.data.user.user_metadata?.username ||
             result.data.user.email?.split("@")[0] ||
             "Usuario",
-          essence: isAdminUser ? 10000 : 0, // Asigna más esencia a admin
+          essence: isAdminUser ? 10000 : 0, // Asigna esencia elevada sólo si admin
           rank: isAdminUser ? "Semidiós" : "Iniciado",
           inventory: isAdminUser ? ["admin-badge"] : [],
           created_at: new Date().toISOString(),
@@ -63,22 +62,21 @@ const LoginPage: React.FC = () => {
 
   return (
     <div className="login-container">
-      {/* Estilos en línea para el contenedor principal de la pantalla de login */}
       <style>{`
-                .login-container {
-                    display: flex;
-                    justify-content: center;
-                    align-items: center;
-                    min-height: 100vh;
-                    background: #111;
-                    width: 100%;
-                    overflow: hidden;
-                    position: fixed;
-                    top: 0;
-                    left: 0;
-                    z-index: 100;
-                }
-             `}</style>
+        .login-container {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          min-height: 100vh;
+          background: #111;
+          width: 100%;
+          overflow: hidden;
+          position: fixed;
+          top: 0;
+          left: 0;
+          z-index: 100;
+        }
+      `}</style>
 
       <div className="login-ring">
         <i style={{ "--clr": "#00ff0a" } as React.CSSProperties}></i>
@@ -88,27 +86,22 @@ const LoginPage: React.FC = () => {
         <div className="login">
           <h2>{isSignUp ? "Registro" : "Iniciar Sesión"}</h2>
 
-          {/* Muestra error si existe */}
           {error && (
             <div className="mb-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-500 text-sm">
               {error}
             </div>
           )}
 
-          {/* Hint de credenciales admin solo para desarrollo */}
+          {/* Muestra credenciales admin para pruebas solo en modo desarrollo */}
           {import.meta.env.DEV && (
             <div className="mb-4 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg text-yellow-500 text-xs">
               <strong>Modo Desarrollo:</strong> Usa{" "}
               <code className="bg-black/30 px-1 rounded">admin</code> /{" "}
-              <code className="bg-black/30 px-1 rounded">admin</code> para
-              pruebas rápidas
+              <code className="bg-black/30 px-1 rounded">admin</code> para pruebas rápidas
             </div>
           )}
 
-          <form
-            className="w-full flex flex-col gap-5"
-            onSubmit={handleEmailAuth}
-          >
+          <form className="w-full flex flex-col gap-5" onSubmit={handleEmailAuth}>
             <div className="inputBx">
               <input
                 type="text"
@@ -146,7 +139,7 @@ const LoginPage: React.FC = () => {
             <a
               href="#"
               onClick={(e) => {
-                e.preventDefault(); /* TODO: Reset password */
+                e.preventDefault(); // Implementar lógica de recuperación de contraseña si es necesario
               }}
             >
               Olvidé mi contraseña

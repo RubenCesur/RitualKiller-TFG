@@ -5,15 +5,16 @@ interface HeatmapProps {
   logs: RitualLog[];
 }
 
+// Componente que muestra un heatmap tipo GitHub para rituales diarios
 export const Heatmap: React.FC<HeatmapProps> = ({ logs }) => {
-  // Calculate the last 365 days (or approx 52 weeks)
-  const daysToRender = 364; // 52 weeks * 7 days
+  const daysToRender = 364; // 52 semanas * 7 días
 
+  // Memoiza el cálculo del array de datos para el heatmap según los logs
   const heatmapData = useMemo(() => {
     const today = new Date();
     const data = [];
 
-    // Create a map of date -> intensity count
+    // Crea un mapa: fecha => cantidad de rituales ese día
     const logMap: Record<string, number> = {};
     logs.forEach((log) => {
       if (logMap[log.date]) {
@@ -23,6 +24,7 @@ export const Heatmap: React.FC<HeatmapProps> = ({ logs }) => {
       }
     });
 
+    // Rellena arreglo con los días previos, incluso si no hubo rituales ese día
     for (let i = daysToRender; i >= 0; i--) {
       const d = new Date(today);
       d.setDate(d.getDate() - i);
@@ -35,7 +37,7 @@ export const Heatmap: React.FC<HeatmapProps> = ({ logs }) => {
     return data;
   }, [logs]);
 
-  // Determine intensity color
+  // Determina la clase CSS según la intensidad de rituales para el color
   const getColor = (count: number) => {
     if (count === 0) return "bg-ritual-gray/30";
     if (count === 1) return "bg-ritual-accent/40";
@@ -47,7 +49,7 @@ export const Heatmap: React.FC<HeatmapProps> = ({ logs }) => {
   return (
     <div className="w-full overflow-x-auto pb-2">
       <div className="flex gap-1 min-w-max">
-        {/* We arrange in columns of 7 days (weeks) */}
+        {/* Se muestran columnas semanales (7 filas por columna) */}
         {Array.from({ length: Math.ceil(heatmapData.length / 7) }).map(
           (_, weekIndex) => (
             <div key={weekIndex} className="flex flex-col gap-1">

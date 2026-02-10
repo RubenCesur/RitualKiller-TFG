@@ -1,5 +1,6 @@
 import { Ritual } from '../types';
 
+// Categorías de ritual predefinidas
 export type RitualCategory = 
   | 'health' 
   | 'productivity' 
@@ -10,6 +11,7 @@ export type RitualCategory =
   | 'creativity' 
   | 'spiritual';
 
+// Plantilla base para sugerencias de rituales
 export interface RitualTemplate {
   id: string;
   title: string;
@@ -22,6 +24,7 @@ export interface RitualTemplate {
   popular?: boolean;
 }
 
+// Catálogo centralizado de rituales sugeridos
 export const RITUAL_LIBRARY: RitualTemplate[] = [
   // Salud
   {
@@ -194,14 +197,17 @@ export const RITUAL_LIBRARY: RitualTemplate[] = [
   },
 ];
 
+// Devuelve todos los rituales que pertenecen a una categoría determinada
 export const getRitualsByCategory = (category: RitualCategory): RitualTemplate[] => {
   return RITUAL_LIBRARY.filter(r => r.category === category);
 };
 
+// Devuelve rituales marcados como populares
 export const getPopularRituals = (): RitualTemplate[] => {
   return RITUAL_LIBRARY.filter(r => r.popular);
 };
 
+// Búsqueda dentro del catálogo por título, descripción o tags
 export const searchRituals = (query: string): RitualTemplate[] => {
   const lowerQuery = query.toLowerCase();
   return RITUAL_LIBRARY.filter(r => 
@@ -211,7 +217,9 @@ export const searchRituals = (query: string): RitualTemplate[] => {
   );
 };
 
+// Convierte una plantilla en una instancia de ritual para un usuario
 export const convertTemplateToRitual = (template: RitualTemplate, userId: string): Ritual => {
+  // Importante: El id incluye timestamp para unicidad
   return {
     id: `${template.id}-${Date.now()}`,
     user_id: userId,

@@ -34,7 +34,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
   const [logs, setLogs] = useState<RitualLog[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Sync authUser with local user state
+  // Sincroniza el usuario autenticado con el estado local
   useEffect(() => {
     if (authUser && !user) {
       const storedUser = localStorage.getItem("rk_user");
@@ -42,8 +42,8 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
         try {
           setUser(JSON.parse(storedUser));
         } catch (error) {
-          console.error("Error parsing stored user:", error);
-          // Create default user from auth
+          console.error("Error al analizar el usuario guardado:", error);
+          // Si hay error, crea estructura de usuario base
           setUser({
             id: authUser.id,
             username: authUser.email?.split("@")[0] || "Desconocido",
@@ -54,15 +54,17 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
           });
         }
       } else {
-        // Create default user structure if not in local storage
-        const isAdminUser = authUser.id === 'admin-user-id-12345' || 
-                           authUser.user_metadata?.isAdmin === true;
-        
+        // Si no existe usuario en localStorage, crea uno por defecto.
+        const isAdminUser =
+          authUser.id === 'admin-user-id-12345' ||
+          authUser.user_metadata?.isAdmin === true;
+
         setUser({
           id: authUser.id,
-          username: authUser.user_metadata?.username || 
-                   authUser.email?.split("@")[0] || 
-                   "Desconocido",
+          username:
+            authUser.user_metadata?.username ||
+            authUser.email?.split("@")[0] ||
+            "Desconocido",
           essence: isAdminUser ? 10000 : 0,
           rank: isAdminUser ? "Semidiós" : "Iniciado",
           inventory: isAdminUser ? ['admin-badge'] : [],
@@ -71,13 +73,14 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
         });
       }
     }
+    // Cuando la autenticación ya terminó, desactiva loading
     if (!authLoading) {
       setLoading(false);
     }
   }, [authUser, authLoading, user]);
 
-  // Initialize Data from LocalStorage
   useEffect(() => {
+    // Inicializa rituales y logs desde localStorage al cargar la app
     try {
       const storedRituals = localStorage.getItem("rk_rituals");
       const storedLogs = localStorage.getItem("rk_logs");
@@ -95,37 +98,40 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
         }
       }
     } catch (error) {
-      console.error("Error loading from localStorage:", error);
+      console.error("Error al cargar datos desde localStorage:", error);
     }
   }, []);
 
-  // Save to LocalStorage on changes
+  // Guarda usuario en localStorage al cambiar
   useEffect(() => {
     if (user) {
       try {
         localStorage.setItem("rk_user", JSON.stringify(user));
       } catch (error) {
-        console.error("Error saving user to localStorage:", error);
+        console.error("Error al guardar usuario en localStorage:", error);
       }
     }
   }, [user]);
 
+  // Guarda rituales en localStorage al cambiar
   useEffect(() => {
     try {
       localStorage.setItem("rk_rituals", JSON.stringify(rituals));
     } catch (error) {
-      console.error("Error saving rituals to localStorage:", error);
+      console.error("Error al guardar rituales en localStorage:", error);
     }
   }, [rituals]);
 
+  // Guarda logs en localStorage al cambiar
   useEffect(() => {
     try {
       localStorage.setItem("rk_logs", JSON.stringify(logs));
     } catch (error) {
-      console.error("Error saving logs to localStorage:", error);
+      console.error("Error al guardar logs en localStorage:", error);
     }
   }, [logs]);
 
+  // Cierra sesión y limpia datos locales y en Supabase
   const logout = async () => {
     setUser(null);
     setRituals([]);
@@ -133,12 +139,11 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
     localStorage.removeItem("rk_user");
     localStorage.removeItem("rk_rituals");
     localStorage.removeItem("rk_logs");
-    // Sign out from Supabase
     try {
       const { supabase } = await import("../lib/supabase");
       await supabase.auth.signOut();
     } catch (error) {
-      console.error("Error signing out:", error);
+      console.error("Error cerrando sesión:", error);
     }
   };
 

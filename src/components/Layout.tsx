@@ -21,6 +21,7 @@ interface LayoutProps {
   onLogout: () => void;
 }
 
+// Determina el rango del usuario según su esencia
 const getRank = (essence: number) => {
   if (essence < 100)
     return { title: "Iniciado", next: 100, icon: <Shield size={12} /> };
@@ -38,13 +39,16 @@ const getRank = (essence: number) => {
 export const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
   const navigate = useNavigate();
   const rank = getRank(user.essence);
+  // Limita el progreso máximo a 100%
   const progress = Math.min(100, (user.essence / rank.next) * 100);
 
+  // Maneja el cierre de sesión y redirige al usuario al inicio
   const handleLogout = () => {
     onLogout();
     navigate("/");
   };
 
+  // Retorna clases CSS condicionales para los ítems del menú de navegación
   const navItemClass = ({ isActive }: { isActive: boolean }) =>
     `flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 ${
       isActive
@@ -54,7 +58,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
 
   return (
     <div className="min-h-screen bg-ritual-black text-zinc-100 flex font-sans">
-      {/* Sidebar */}
+      {/* Barra lateral principal */}
       <aside className="fixed left-0 top-0 h-full w-64 border-r border-zinc-900 bg-ritual-dark/95 backdrop-blur hidden md:flex flex-col z-50">
         <div className="p-6 flex items-center gap-3">
           <Skull className="w-8 h-8 text-ritual-accent animate-pulse-slow" />
@@ -82,7 +86,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
           </NavLink>
         </nav>
 
-        {/* User Profile Section */}
+        {/* Sección de perfil de usuario */}
         <div className="p-6 border-t border-zinc-900 bg-zinc-950/30">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 bg-zinc-800 rounded-full flex items-center justify-center border border-zinc-700 text-ritual-accent font-display font-bold shadow-inner">
@@ -129,7 +133,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
         </div>
       </aside>
 
-      {/* Mobile Nav */}
+      {/* Navegación móvil */}
       <div className="md:hidden fixed bottom-0 left-0 w-full bg-ritual-dark border-t border-zinc-900 z-50 px-4 py-3 flex justify-between items-center safe-pb">
         <NavLink
           to="/app/dashboard"
@@ -168,7 +172,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
         </NavLink>
       </div>
 
-      {/* Main Content */}
+      {/* Contenido principal */}
       <main className="flex-1 md:ml-64 p-4 md:p-8 pb-24 md:pb-8 max-w-7xl mx-auto w-full">
         {children}
       </main>

@@ -3,16 +3,17 @@ import { useAuthStore } from './useAuthStore';
 
 describe('useAuthStore', () => {
   beforeEach(() => {
+    // Reinicia el estado antes de cada test para evitar contaminación entre pruebas
     useAuthStore.setState({ user: null, loading: true });
   });
 
-  it('should initialize with null user and loading true', () => {
+  it('debe inicializar con usuario null y loading en true', () => {
     const state = useAuthStore.getState();
     expect(state.user).toBeNull();
     expect(state.loading).toBe(true);
   });
 
-  it('should set user and update state', () => {
+  it('debe asignar un usuario y actualizar el estado', () => {
     const mockUser = {
       id: '123',
       username: 'testuser',
@@ -23,12 +24,12 @@ describe('useAuthStore', () => {
     };
 
     useAuthStore.getState().setUser(mockUser);
-    
+
     const state = useAuthStore.getState();
-    expect(state.user).toEqual(mockUser);
+    expect(state.user).toEqual(mockUser); // Se verifica que el usuario se haya guardado correctamente
   });
 
-  it('should set loading state', () => {
+  it('debe cambiar el loading state', () => {
     useAuthStore.getState().setLoading(false);
     expect(useAuthStore.getState().loading).toBe(false);
   });

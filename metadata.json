@@ -1,5 +1,5 @@
 {
   "name": "RitualKiller",
-  "description": "A gamified habit tracking platform with a dark, necromantic aesthetic. Users perform 'rituals' (habits) to earn 'Essence', track progress via contribution heatmaps, and unlock rewards.",
+  "description": "Una plataforma gamificada para el seguimiento de hábitos con una estética oscura y necromántica. Los usuarios realizan 'rituales' (hábitos) para ganar 'Esencia', seguir su progreso mediante mapas de calor de contribución y desbloquear recompensas.",
   "requestFramePermissions": []
 }
